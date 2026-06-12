@@ -1,0 +1,1157 @@
+/* ==========================================================================
+   CSS 設計系統與變數定義
+   ========================================================================== */
+
+:root {
+    /* 主題切換變數 - 預設為深色模式 */
+    --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-display: 'Outfit', var(--font-primary);
+    
+    /* 深色模式變數 (預設) */
+    --bg-primary: linear-gradient(135deg, #07090e 0%, #131722 100%);
+    --bg-body: #07090e;
+    --bg-card: rgba(22, 27, 44, 0.65);
+    --bg-card-hover: rgba(28, 34, 56, 0.85);
+    --border-color: rgba(255, 255, 255, 0.08);
+    --text-primary: #f5f6fa;
+    --text-secondary: #a4b0be;
+    --text-muted: #57606f;
+    --bg-button-secondary: rgba(255, 255, 255, 0.06);
+    --bg-button-secondary-hover: rgba(255, 255, 255, 0.12);
+    --modal-bg: rgba(13, 17, 28, 0.96);
+    --shadow-color: rgba(0, 0, 0, 0.4);
+    --card-blur: blur(16px);
+    
+    /* 預設模式：專注模式 (番茄紅) */
+    --theme-color: #ff5252;
+    --theme-color-rgb: 255, 82, 82;
+    --theme-color-glow: rgba(255, 82, 82, 0.4);
+    
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --transition-slow: 0.5s ease;
+}
+
+/* 淺色模式覆蓋變數 */
+[data-theme="light"] {
+    --bg-primary: linear-gradient(135deg, #f1f2f6 0%, #e4e7eb 100%);
+    --bg-body: #f1f2f6;
+    --bg-card: rgba(255, 255, 255, 0.75);
+    --bg-card-hover: rgba(255, 255, 255, 0.9);
+    --border-color: rgba(0, 0, 0, 0.08);
+    --text-primary: #2f3542;
+    --text-secondary: #57606f;
+    --text-muted: #a4b0be;
+    --bg-button-secondary: rgba(0, 0, 0, 0.05);
+    --bg-button-secondary-hover: rgba(0, 0, 0, 0.1);
+    --modal-bg: rgba(255, 255, 255, 0.98);
+    --shadow-color: rgba(0, 0, 0, 0.08);
+    --card-blur: blur(12px);
+}
+
+/* 模式配色切換 (由 JS 加載至 body 上) */
+body.mode-focus {
+    --theme-color: #ff5252;
+    --theme-color-rgb: 255, 82, 82;
+    --theme-color-glow: rgba(255, 82, 82, 0.45);
+}
+
+body.mode-short-break {
+    --theme-color: #2ecc71;
+    --theme-color-rgb: 46, 204, 113;
+    --theme-color-glow: rgba(46, 204, 113, 0.45);
+}
+
+body.mode-long-break {
+    --theme-color: #3498db;
+    --theme-color-rgb: 52, 152, 219;
+    --theme-color-glow: rgba(52, 152, 219, 0.45);
+}
+
+/* ==========================================================================
+   基礎重設與全域樣式
+   ========================================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-primary);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background var(--transition-slow), color var(--transition-normal);
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+/* 讓背景稍微有些粒子或網格質感 */
+body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(var(--theme-color-glow) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.15;
+    z-index: -1;
+    pointer-events: none;
+    transition: background-image var(--transition-slow);
+}
+
+/* ==========================================================================
+   佈局容器 (Container)
+   ========================================================================== */
+
+.app-container {
+    width: 100%;
+    max-width: 1200px;
+    padding: 24px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 90vh;
+}
+
+/* ==========================================================================
+   頂部導覽列 (App Header)
+   ========================================================================== */
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    backdrop-filter: var(--card-blur);
+    box-shadow: 0 4px 24px var(--shadow-color);
+    transition: background var(--transition-normal), border var(--transition-normal);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    font-size: 24px;
+    filter: drop-shadow(0 0 8px var(--theme-color-glow));
+    transition: filter var(--transition-slow);
+}
+
+.logo h1 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, var(--text-primary), var(--text-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* 按鈕通用樣式 */
+.icon-btn {
+    background: var(--bg-button-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.icon-btn:hover {
+    color: var(--theme-color);
+    background: var(--bg-button-secondary-hover);
+    border-color: rgba(var(--theme-color-rgb), 0.3);
+    box-shadow: 0 0 10px var(--theme-color-glow);
+    transform: translateY(-2px);
+}
+
+.icon-btn:active {
+    transform: translateY(0);
+}
+
+/* 主題圖示切換動畫 */
+#btn-theme-toggle .sun-icon {
+    display: none;
+}
+#btn-theme-toggle .moon-icon {
+    display: block;
+}
+[data-theme="light"] #btn-theme-toggle .sun-icon {
+    display: block;
+}
+[data-theme="light"] #btn-theme-toggle .moon-icon {
+    display: none;
+}
+
+/* ==========================================================================
+   主畫面佈局 (Main Structure)
+   ========================================================================== */
+
+.app-main {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* ==========================================================================
+   計時器主卡片 (Timer Card)
+   ========================================================================== */
+
+.timer-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 32px;
+    backdrop-filter: var(--card-blur);
+    box-shadow: 0 12px 40px var(--shadow-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-slow);
+}
+
+/* 科技發光卡片邊框 */
+.card-glow::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--theme-color), transparent);
+    transition: background var(--transition-slow);
+}
+
+/* 模式 Tabs */
+.tabs {
+    display: flex;
+    background: var(--bg-button-secondary);
+    padding: 6px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    gap: 4px;
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.tab-btn:hover {
+    color: var(--text-primary);
+}
+
+.tab-btn.active {
+    background: var(--theme-color);
+    color: #fff;
+    box-shadow: 0 4px 15px var(--theme-color-glow);
+}
+
+/* 圓形進度條與時間顯示 */
+.timer-display-container {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.progress-ring {
+    transform: rotate(-90deg);
+}
+
+.progress-ring-bg {
+    stroke: var(--border-color);
+}
+
+.progress-ring-bar {
+    stroke: var(--theme-color);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.1s linear, stroke var(--transition-slow);
+    filter: drop-shadow(0 0 8px var(--theme-color-glow));
+}
+
+.timer-text-overlay {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.timer-digits {
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.timer-state-text {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--theme-color);
+    margin-top: 8px;
+    transition: color var(--transition-slow);
+}
+
+/* 計時器控制按鈕組 */
+.timer-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.control-btn {
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all var(--transition-normal);
+}
+
+.control-btn.primary {
+    background: var(--theme-color);
+    color: #fff;
+    width: 76px;
+    height: 76px;
+    border: none;
+    box-shadow: 0 8px 25px var(--theme-color-glow);
+}
+
+.control-btn.primary:hover {
+    transform: scale(1.08);
+    box-shadow: 0 12px 30px var(--theme-color-glow);
+}
+
+.control-btn.primary:active {
+    transform: scale(0.95);
+}
+
+.control-btn.secondary {
+    background: var(--bg-button-secondary);
+    color: var(--text-secondary);
+    width: 52px;
+    height: 52px;
+}
+
+.control-btn.secondary:hover {
+    color: var(--text-primary);
+    background: var(--bg-button-secondary-hover);
+    border-color: rgba(var(--theme-color-rgb), 0.3);
+    transform: scale(1.05);
+}
+
+.control-btn.secondary:active {
+    transform: scale(0.95);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* 當前任務指示 */
+.current-task-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: rgba(var(--theme-color-rgb), 0.05);
+    border: 1px solid rgba(var(--theme-color-rgb), 0.15);
+    border-radius: 12px;
+    padding: 10px 24px;
+    max-width: 90%;
+    text-align: center;
+    transition: all var(--transition-slow);
+}
+
+.current-task-indicator .label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+}
+
+.current-task-indicator .task-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* 勵志語錄 */
+.quote-container {
+    text-align: center;
+    max-width: 90%;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.quote {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    font-style: italic;
+    opacity: 0.85;
+}
+
+/* ==========================================================================
+   右側控制面板 (Secondary Panels)
+   ========================================================================== */
+
+.panels-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.panel-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 24px;
+    backdrop-filter: var(--card-blur);
+    box-shadow: 0 8px 32px var(--shadow-color);
+    transition: background var(--transition-normal), border var(--transition-normal);
+}
+
+.panel-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.title-icon {
+    color: var(--theme-color);
+    transition: color var(--transition-slow);
+}
+
+/* --- 環境音效面板 --- */
+.ambient-sounds-panel .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.ambient-sounds-panel .panel-title {
+    margin-bottom: 0;
+}
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.volume-icon {
+    color: var(--text-secondary);
+}
+
+/* 滑桿樣式 */
+.slider {
+    -webkit-appearance: none;
+    width: 80px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-color);
+    outline: none;
+    transition: background var(--transition-fast);
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--theme-color);
+    cursor: pointer;
+    transition: transform var(--transition-fast), background var(--transition-slow);
+}
+
+.slider::-webkit-slider-thumb:hover {
+    transform: scale(1.3);
+}
+
+.sound-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 10px;
+}
+
+.sound-btn {
+    background: var(--bg-button-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: all var(--transition-fast);
+}
+
+.sound-btn:hover {
+    background: var(--bg-button-secondary-hover);
+    transform: translateY(-2px);
+}
+
+.sound-btn.active {
+    background: rgba(var(--theme-color-rgb), 0.1);
+    border-color: var(--theme-color);
+    box-shadow: 0 0 12px rgba(var(--theme-color-rgb), 0.2);
+}
+
+.sound-icon {
+    font-size: 20px;
+}
+
+.sound-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.sound-btn.active .sound-label {
+    color: var(--theme-color);
+}
+
+/* --- 任務清單面板 --- */
+.todo-input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+#todo-input {
+    flex: 1;
+    background: var(--bg-button-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    outline: none;
+    transition: all var(--transition-fast);
+}
+
+#todo-input:focus {
+    border-color: var(--theme-color);
+    background: var(--bg-card-hover);
+    box-shadow: 0 0 8px var(--theme-color-glow);
+}
+
+.add-btn {
+    background: var(--theme-color);
+    border: none;
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px var(--theme-color-glow);
+    transition: all var(--transition-fast);
+}
+
+.add-btn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 6px 15px var(--theme-color-glow);
+}
+
+.add-btn:active {
+    transform: scale(0.96);
+}
+
+.todo-list-wrapper {
+    max-height: 180px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* 捲軸美化 */
+.todo-list-wrapper::-webkit-scrollbar,
+.modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.todo-list-wrapper::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+}
+
+.todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.todo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-button-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 10px 14px;
+    transition: all var(--transition-fast);
+    cursor: pointer;
+}
+
+.todo-item:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(var(--theme-color-rgb), 0.2);
+}
+
+.todo-item.active {
+    border-color: rgba(var(--theme-color-rgb), 0.5);
+    background: rgba(var(--theme-color-rgb), 0.03);
+}
+
+.todo-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* 複選框樣式 */
+.todo-checkbox {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--text-muted);
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.todo-checkbox svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all var(--transition-fast);
+}
+
+.todo-item.completed .todo-checkbox {
+    background: var(--theme-color);
+    border-color: var(--theme-color);
+}
+
+.todo-item.completed .todo-checkbox svg {
+    opacity: 1;
+    transform: scale(1);
+    color: #fff;
+}
+
+.todo-item-text {
+    font-size: 13.5px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all var(--transition-fast);
+}
+
+.todo-item.completed .todo-item-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.todo-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 10px;
+}
+
+.todo-action-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all var(--transition-fast);
+}
+
+.todo-action-btn:hover {
+    color: #ff4757;
+    background: rgba(255, 71, 87, 0.1);
+}
+
+/* --- 數據統計看板 --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.stat-card {
+    background: var(--bg-button-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.stat-icon {
+    font-size: 20px;
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-value {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.stat-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   全螢幕專注模式 (Fullscreen Focus Mode)
+   ========================================================================== */
+
+.app-container.fullscreen-active {
+    max-width: 100%;
+    height: 100vh;
+    padding: 0;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg-body);
+}
+
+.app-container.fullscreen-active .app-header,
+.app-container.fullscreen-active .panels-grid {
+    display: none !important;
+}
+
+.app-container.fullscreen-active .app-main {
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 500px;
+    padding: 20px;
+}
+
+.app-container.fullscreen-active .timer-card {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    backdrop-filter: none;
+}
+
+.app-container.fullscreen-active .timer-card::after {
+    display: none;
+}
+
+/* 全螢幕背景呼吸燈 */
+.app-container.fullscreen-active::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 450px;
+    height: 450px;
+    background: radial-gradient(circle, var(--theme-color-glow) 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: -1;
+    pointer-events: none;
+    animation: pulseGlow 6s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        opacity: 0.3;
+        transform: translate(-50%, -50%) scale(0.95);
+    }
+    50% {
+        opacity: 0.7;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+}
+
+/* ==========================================================================
+   彈窗視窗樣式 (Modals)
+   ========================================================================== */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-normal);
+    z-index: 1000;
+}
+
+.modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-card {
+    background: var(--modal-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    transform: translateY(20px) scale(0.95);
+    transition: transform var(--transition-normal);
+}
+
+.modal-overlay.open .modal-card {
+    transform: translateY(0) scale(1);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+}
+
+.modal-header h2 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 24px;
+    cursor: pointer;
+    transition: color var(--transition-fast);
+}
+
+.close-btn:hover {
+    color: var(--theme-color);
+}
+
+/* 設定表單元素 */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.form-group input[type="number"] {
+    background: var(--bg-button-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: border var(--transition-fast);
+}
+
+.form-group input[type="number"]:focus {
+    border-color: var(--theme-color);
+}
+
+.checkbox-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--theme-color);
+}
+
+.checkbox-group label {
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.save-btn {
+    background: var(--theme-color);
+    border: none;
+    color: #fff;
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 15px var(--theme-color-glow);
+    transition: all var(--transition-fast);
+    margin-top: 10px;
+}
+
+.save-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px var(--theme-color-glow);
+}
+
+.save-btn:active {
+    transform: translateY(0);
+}
+
+/* 快捷鍵樣式 */
+.shortcuts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.shortcut-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+.shortcut-item:last-child {
+    border-bottom: none;
+}
+
+kbd {
+    background: var(--bg-button-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--theme-color);
+    box-shadow: 0 2px 0 var(--border-color);
+}
+
+.shortcut-item span {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   自訂頁面 Toast 通知 (Toast Notification)
+   ========================================================================== */
+
+.toast-container {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 2000;
+    pointer-events: none;
+}
+
+.toast {
+    background: var(--modal-bg);
+    border: 1px solid var(--theme-color);
+    border-left: 4px solid var(--theme-color);
+    border-radius: 10px;
+    padding: 12px 24px;
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    pointer-events: auto;
+    animation: toastIn 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), toastOut 0.3s ease forwards 3.7s;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes toastOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+}
+
+/* ==========================================================================
+   RWD 響應式排版設計
+   ========================================================================== */
+
+@media (max-width: 900px) {
+    .app-main {
+        grid-template-columns: 1fr;
+    }
+    
+    .timer-card {
+        padding: 24px;
+    }
+    
+    .panels-grid {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .app-container {
+        padding: 12px;
+        gap: 16px;
+    }
+    
+    .app-header {
+        padding: 10px 12px;
+    }
+    
+    .logo h1 {
+        font-size: 18px;
+    }
+    
+    .timer-display-container {
+        width: 250px;
+        height: 250px;
+    }
+    
+    .progress-ring {
+        width: 250px;
+        height: 250px;
+    }
+    
+    .timer-digits {
+        font-size: 52px;
+    }
+    
+    .control-btn.primary {
+        width: 68px;
+        height: 68px;
+    }
+    
+    .control-btn.secondary {
+        width: 48px;
+        height: 48px;
+    }
+    
+    .sound-buttons {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .stat-card {
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 10px 16px;
+        gap: 16px;
+    }
+    
+    .stat-info {
+        text-align: left;
+    }
+}
